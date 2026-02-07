@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom'
 import VariantPicker from './pages/VariantPicker'
+import KeyboardHints from './components/KeyboardHints'
 import V1App from './variants/v1/App'
 import V2App from './variants/v2/App'
 import V3App from './variants/v3/App'
@@ -26,6 +27,7 @@ function App() {
   return (
     <Router>
       <VariantKeyboardNav />
+      <KeyboardHints />
       <Routes>
         <Route path="/" element={<VariantPicker />} />
         <Route path="/1/*" element={<V1App />} />

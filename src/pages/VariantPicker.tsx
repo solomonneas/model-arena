@@ -112,10 +112,15 @@ function VariantPicker() {
                     {variant.description}
                   </p>
 
-                  <div className="mt-4 flex items-center text-sm font-medium transition-colors"
-                    style={{ color: variant.color }}
-                  >
-                    Explore variant →
+                  <div className="mt-4 flex items-center justify-between">
+                    <span className="text-sm font-medium transition-colors"
+                      style={{ color: variant.color }}
+                    >
+                      Explore variant →
+                    </span>
+                    <kbd className="text-xs font-mono px-2 py-0.5 rounded bg-gray-100 border border-gray-200 text-gray-400 group-hover:text-gray-600 transition-colors">
+                      {variant.id}
+                    </kbd>
                   </div>
                 </div>
               </div>
