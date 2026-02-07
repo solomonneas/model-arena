@@ -1,12 +1,23 @@
 import { useEffect } from 'react'
-import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation } from 'react-router-dom'
 import VariantPicker from './pages/VariantPicker'
 import KeyboardHints from './components/KeyboardHints'
+import VariantSettings from './components/VariantSettings'
+import { useDefaultVariant } from './hooks/useDefaultVariant'
 import V1App from './variants/v1/App'
 import V2App from './variants/v2/App'
 import V3App from './variants/v3/App'
 import V4App from './variants/v4/App'
 import V5App from './variants/v5/App'
+
+const APP_ID = 'model-arena'
+const VARIANT_NAMES = [
+  'Brutalist',
+  'Synthwave',
+  'Corporate',
+  'Glassmorphism',
+  'Terminal',
+]
 
 function VariantKeyboardNav() {
   const navigate = useNavigate()
@@ -23,11 +34,37 @@ function VariantKeyboardNav() {
   return null
 }
 
-function App() {
+function DefaultVariantRedirect() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { defaultVariant } = useDefaultVariant(APP_ID)
+
+  useEffect(() => {
+    if (location.pathname === '/' && defaultVariant) {
+      navigate(`/${defaultVariant}`, { replace: true })
+    }
+  }, [location.pathname, defaultVariant, navigate])
+
+  return null
+}
+
+function AppContent() {
+  const location = useLocation()
+  const { defaultVariant, setDefaultVariant } = useDefaultVariant(APP_ID)
+  const variantMatch = location.pathname.match(/^\/([1-5])/)
+  const currentVariant = variantMatch ? parseInt(variantMatch[1], 10) : null
+
   return (
-    <Router>
+    <>
       <VariantKeyboardNav />
+      <DefaultVariantRedirect />
       <KeyboardHints />
+      <VariantSettings
+        currentVariant={currentVariant}
+        defaultVariant={defaultVariant}
+        onSetDefault={setDefaultVariant}
+        variantNames={VARIANT_NAMES}
+      />
       <Routes>
         <Route path="/" element={<VariantPicker />} />
         <Route path="/1/*" element={<V1App />} />
@@ -36,6 +73,14 @@ function App() {
         <Route path="/4/*" element={<V4App />} />
         <Route path="/5/*" element={<V5App />} />
       </Routes>
+    </>
+  )
+}
+
+function App() {
+  return (
+    <Router>
+      <AppContent />
     </Router>
   )
 }
