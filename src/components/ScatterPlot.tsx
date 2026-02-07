@@ -301,7 +301,7 @@ function ScatterPlot({ models, width = 800, height = 600, theme = defaultTheme }
           .duration(200)
           .attr('opacity', 0.8)
           .attr('stroke-width', 2)
-          .attr('r', (d: ScatterDataPoint) => d.parameterSize ? sizeScale(d.parameterSize) : 8)
+          .attr('r', (d: unknown) => (d as ScatterDataPoint).parameterSize ? sizeScale((d as ScatterDataPoint).parameterSize!) : 8)
 
         setHoveredPoint(null)
       })

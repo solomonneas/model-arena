@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import * as d3 from 'd3'
 import { Model, BenchmarkKey } from '@/types/model'
 import { VariantTheme, defaultTheme } from '@/types/theme'
@@ -43,13 +43,29 @@ function BarChart({
   const [, setHoveredBar] = useState<string | null>(null)
 
   // Handle responsive sizing via ResizeObserver
-  useResizeObserver(containerRef, (entry) => {
+  const handleResize = useCallback((entry: ResizeObserverEntry) => {
     const containerWidth = entry.contentRect.width
+    if (containerWidth === 0) return // Skip zero-width renders
     const isMobile = containerWidth < 640
     const newWidth = Math.min(containerWidth, isMobile ? containerWidth : 1000)
     const newHeight = isMobile ? 400 : Math.max(350, maxModels * 28 + 80)
     setDimensions({ width: newWidth, height: newHeight })
-  })
+  }, [maxModels])
+  useResizeObserver(containerRef, handleResize)
+
+  // Fallback: measure on mount if ResizeObserver hasn't fired
+  useEffect(() => {
+    if (containerRef.current) {
+      const w = containerRef.current.clientWidth
+      if (w > 0) {
+        const isMobile = w < 640
+        setDimensions({
+          width: Math.min(w, isMobile ? w : 1000),
+          height: isMobile ? 400 : Math.max(350, maxModels * 28 + 80),
+        })
+      }
+    }
+  }, [maxModels])
 
   useEffect(() => {
     if (!svgRef.current || models.length === 0) return
