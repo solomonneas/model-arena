@@ -55,133 +55,108 @@ function useAnimatedCounter(target: number, duration: number = 1000, decimals: n
   return decimals > 0 ? value.toFixed(decimals) : Math.round(value).toString()
 }
 
-// SVG blob background for the ecosystem
-function BlobBackground() {
-  return (
-    <svg className="absolute inset-0 w-full h-full" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ opacity: 0.06 }}>
-      <ellipse cx="400" cy="300" rx="350" ry="250" fill="#2D5016" />
-      <ellipse cx="250" cy="200" rx="120" ry="100" fill="#6B8F4E" />
-      <ellipse cx="550" cy="420" rx="150" ry="110" fill="#7EB8DA" />
-      <ellipse cx="600" cy="180" rx="100" ry="80" fill="#C4623D" />
-    </svg>
-  )
-}
-
-// Ecosystem layout — circular arrangement of model bubbles
+// Provider ecosystem chart — cleaner bar chart view
 function EcosystemView() {
-  const [hoveredModel, setHoveredModel] = useState<Model | null>(null)
-  const containerRef = useRef<HTMLDivElement>(null)
-
-  // Arrange models in a circular/organic layout
-  const bubbles = useMemo(() => {
-    const sorted = [...models].sort((a, b) => calculateAverageBenchmark(b.benchmarks) - calculateAverageBenchmark(a.benchmarks))
-    const centerX = 50 // percentage
-    const centerY = 50
-
-    return sorted.map((model, i) => {
-      const avg = calculateAverageBenchmark(model.benchmarks)
-      // Place top models closer to center
-      const tier = i < 6 ? 0 : i < 15 ? 1 : 2
-      const radiusBase = tier === 0 ? 12 : tier === 1 ? 28 : 40
-      const angleSpread = tier === 0 ? 6 : tier === 1 ? 9 : sorted.length - 15
-      const angleIdx = tier === 0 ? i : tier === 1 ? i - 6 : i - 15
-      const angle = (angleIdx / angleSpread) * Math.PI * 2 + (tier * 0.4)
-
-      // Add organic randomness
-      const jitterX = Math.sin(i * 7.3) * 3
-      const jitterY = Math.cos(i * 5.7) * 3
-      const radius = radiusBase + Math.sin(i * 3.1) * 4
-
-      const x = centerX + Math.cos(angle) * radius + jitterX
-      const y = centerY + Math.sin(angle) * radius + jitterY
-
-      // Size based on score
-      const size = Math.max(38, Math.min(70, avg * 0.7))
-
-      return { model, x, y, size, avg }
-    })
+  const providerStats = useMemo(() => {
+    return providers
+      .map(provider => {
+        const providerModels = models.filter(m => m.provider === provider)
+        const count = providerModels.length
+        const avgScore = providerModels.reduce((sum, m) => sum + calculateAverageBenchmark(m.benchmarks), 0) / count
+        const topModel = providerModels.reduce((best, m) => calculateAverageBenchmark(m.benchmarks) > calculateAverageBenchmark(best.benchmarks) ? m : best)
+        
+        return {
+          provider,
+          count,
+          avgScore,
+          topModel,
+          color: providerColors[provider] || '#8B7355',
+          pct: (count / models.length) * 100
+        }
+      })
+      .sort((a, b) => b.count - a.count)
   }, [])
+
+  const maxCount = Math.max(...providerStats.map(p => p.count))
 
   return (
     <div
-      ref={containerRef}
-      className="relative w-full overflow-hidden v5-bloom-in"
-      style={{ height: '500px' }}
+      className="w-full v5-bloom-in space-y-4"
+      style={{ padding: '1rem' }}
     >
-      <BlobBackground />
+      <div style={{ fontSize: '0.85rem', color: '#8B7355', marginBottom: '1.5rem' }}>
+        Provider distribution across {models.length} models, ranked by ecosystem size and performance
+      </div>
 
-      {bubbles.map(({ model, x, y, size }, i) => {
-        const color = providerColors[model.provider] || '#8B7355'
-        const isHovered = hoveredModel?.id === model.id
+      <div className="space-y-3">
+        {providerStats.map((stat) => (
+          <div key={stat.provider} className="space-y-1.5">
+            {/* Provider header */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <span 
+                  className="inline-block w-3 h-3 rounded-full flex-shrink-0" 
+                  style={{ background: stat.color }}
+                />
+                <span style={{ 
+                  fontFamily: "'Fraunces', serif", 
+                  fontWeight: 700, 
+                  fontSize: '0.9rem', 
+                  color: '#3E2723',
+                  minWidth: '95px'
+                }}>
+                  {stat.provider}
+                </span>
+              </div>
+              <div style={{ display: 'flex', gap: '2rem', alignItems: 'center' }}>
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontFamily: "'Nunito Sans', sans-serif", fontSize: '0.75rem', color: '#8B7355' }}>
+                    models
+                  </div>
+                  <div style={{ fontFamily: "'Fraunces', serif", fontWeight: 700, fontSize: '1.1rem', color: stat.color }}>
+                    {stat.count}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center', minWidth: '50px' }}>
+                  <div style={{ fontFamily: "'Nunito Sans', sans-serif", fontSize: '0.75rem', color: '#8B7355' }}>
+                    avg score
+                  </div>
+                  <div className={getScoreTier(stat.avgScore)} style={{ fontFamily: "'Fraunces', serif", fontWeight: 700, fontSize: '1.1rem' }}>
+                    {stat.avgScore.toFixed(1)}
+                  </div>
+                </div>
+              </div>
+            </div>
 
-        return (
-          <div
-            key={model.id}
-            className="v5-ecosystem-bubble"
-            style={{
-              left: `${x}%`,
-              top: `${y}%`,
-              width: `${size}px`,
-              height: `${size}px`,
-              transform: `translate(-50%, -50%)${isHovered ? ' scale(1.15)' : ''}`,
-              background: `radial-gradient(circle at 35% 35%, ${color}20, ${color}40)`,
-              borderColor: `${color}60`,
-              animationDelay: `${i * 0.04}s`,
-              zIndex: isHovered ? 20 : 1,
-            }}
-            onMouseEnter={() => setHoveredModel(model)}
-            onMouseLeave={() => setHoveredModel(null)}
-          >
-            <span
-              style={{
-                fontFamily: "'Nunito Sans', sans-serif",
-                fontSize: size > 50 ? '0.55rem' : '0.45rem',
-                fontWeight: 700,
-                color: color,
-                textAlign: 'center',
-                lineHeight: 1.1,
-                maxWidth: `${size - 8}px`,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {model.name.length > 10 ? model.name.split(' ').slice(-1)[0] : model.name}
-            </span>
-          </div>
-        )
-      })}
+            {/* Bar chart */}
+            <div className="flex items-center gap-3">
+              <div style={{ flex: 1 }}>
+                <div style={{
+                  height: '28px',
+                  background: stat.color,
+                  opacity: 0.25,
+                  borderRadius: '4px',
+                  width: `${(stat.count / maxCount) * 100}%`,
+                  borderLeft: `3px solid ${stat.color}`,
+                  transition: 'all 0.3s ease'
+                }} />
+              </div>
+              <div style={{ minWidth: '50px', textAlign: 'right' }}>
+                <span style={{ fontFamily: "'Caveat', cursive", fontSize: '0.85rem', color: '#8B7355' }}>
+                  {stat.pct.toFixed(0)}%
+                </span>
+              </div>
+            </div>
 
-      {/* Tooltip */}
-      {hoveredModel && (
-        <div
-          className="absolute z-30 pointer-events-none v5-card"
-          style={{
-            left: '50%',
-            bottom: '12px',
-            transform: 'translateX(-50%)',
-            padding: '0.8rem 1rem',
-            minWidth: '240px',
-            animation: 'v5-floatUp 0.3s ease forwards',
-          }}
-        >
-          <div className="flex items-center justify-between mb-1">
-            <span style={{ fontFamily: "'Fraunces', serif", fontWeight: 700, fontSize: '0.95rem', color: '#3E2723' }}>
-              {hoveredModel.name}
-            </span>
-            <span className={`${getScoreTier(calculateAverageBenchmark(hoveredModel.benchmarks))}`} style={{ fontFamily: "'Fraunces', serif", fontSize: '1.1rem', fontWeight: 700 }}>
-              {calculateAverageBenchmark(hoveredModel.benchmarks).toFixed(1)}
-            </span>
+            {/* Top model info */}
+            <div style={{ paddingLeft: '1.5rem', borderLeft: `2px solid ${stat.color}`, opacity: 0.8 }}>
+              <div style={{ fontFamily: "'Caveat', cursive", fontSize: '0.8rem', color: '#8B7355' }}>
+                best: <span style={{ color: stat.color, fontWeight: 700 }}>{stat.topModel.name}</span>
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-3" style={{ fontFamily: "'Nunito Sans', sans-serif", fontSize: '0.72rem', color: '#8B7355' }}>
-            <span>{hoveredModel.provider}</span>
-            <span>·</span>
-            <span>{hoveredModel.parameters}</span>
-            <span>·</span>
-            <span>{hoveredModel.pricing.input === 0 ? '🌿 Free' : formatPrice(hoveredModel.pricing.input) + '/1M'}</span>
-          </div>
-        </div>
-      )}
+        ))}
+      </div>
     </div>
   )
 }

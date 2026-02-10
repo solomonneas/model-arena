@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
+import { useState } from 'react'
 import { formatNumber } from '@/utils/formatters'
 import { useModels } from '@/hooks/useModels'
 
 function Home() {
+  const [showAllModels, setShowAllModels] = useState(false)
   const {
     models, providers, benchmarkKeys, maxContext,
     avgMMLU, topModelByMMLU: topModel,
@@ -78,11 +80,11 @@ function Home() {
         </div>
       </div>
 
-      {/* FULL MODEL DUMP TABLE */}
+      {/* FULL MODEL DUMP TABLE - TOP 10 DEFAULT, EXPANDABLE */}
       <div className="mb-8">
         <div className="flex items-baseline justify-between border-b-2 border-[#FF6600] pb-2 mb-0">
-          <h2 className="font-['Archivo_Black'] text-xl uppercase">ALL MODELS</h2>
-          <span className="text-xs text-[#B0B0B0]">{models.length} ENTRIES</span>
+          <h2 className="font-['Archivo_Black'] text-xl uppercase">TOP MODELS {!showAllModels && '(10 of ' + models.length + ')'}</h2>
+          <span className="text-xs text-[#B0B0B0]">{showAllModels ? models.length : '10'} ENTRIES SHOWN</span>
         </div>
         <div className="overflow-x-auto">
           <table className="v1-table">
@@ -101,8 +103,8 @@ function Home() {
               </tr>
             </thead>
             <tbody>
-              {models.map((model) => (
-                <tr key={model.id}>
+              {models.map((model, idx) => (
+                <tr key={model.id} style={{ display: !showAllModels && idx >= 10 ? 'none' : 'table-row' }}>
                   <td className="font-bold whitespace-nowrap">{model.name}</td>
                   <td className="text-[#B0B0B0]">{model.provider}</td>
                   <td className="text-[#B0B0B0]">{model.parameters}</td>
@@ -118,6 +120,26 @@ function Home() {
             </tbody>
           </table>
         </div>
+        {!showAllModels && (
+          <div className="border-t border-[#333] pt-4 mt-4">
+            <button
+              onClick={() => setShowAllModels(true)}
+              className="text-[#FF6600] hover:text-[#FF6600] hover:underline cursor-pointer font-bold text-sm uppercase"
+            >
+              View all {models.length} models →
+            </button>
+          </div>
+        )}
+        {showAllModels && (
+          <div className="border-t border-[#333] pt-4 mt-4">
+            <button
+              onClick={() => setShowAllModels(false)}
+              className="text-[#FF6600] hover:text-[#FF6600] hover:underline cursor-pointer font-bold text-sm uppercase"
+            >
+              ← Hide remaining models
+            </button>
+          </div>
+        )}
       </div>
 
       {/* PROVIDERS LIST */}
