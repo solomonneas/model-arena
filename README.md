@@ -1,195 +1,87 @@
-<div align="center">
+# Model Arena
 
-# 🏟️ Model Arena
+![MIT License](https://img.shields.io/badge/license-MIT-green) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black) ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
 
-**Interactive LLM benchmark comparison dashboard with 5 distinct visual themes**
+> LLM comparison and evaluation platform with side-by-side model testing, benchmark tracking, and cost analysis.
 
-[![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=white)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.3-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://typescriptlang.org)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
-[![D3.js](https://img.shields.io/badge/D3.js-7-F9A03C?style=flat-square&logo=d3.js&logoColor=white)](https://d3js.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
+![Model Arena Hero](./docs/hero-placeholder.png)
 
-![Model Arena](docs/screenshots/dashboard.png)
-
-</div>
-
----
-
-## ✨ Features
-
-- **Multi-chart visualizations** — Bar charts, radar charts, scatter plots, comparison tables, and timelines
-- **20+ frontier LLM models** — GPT-5.2, Claude Opus 4.6, Gemini 3 Pro, DeepSeek R1, Kimi K2.5, and more
-- **8 benchmark dimensions** — MMLU, HumanEval, MATH, GSM8K, GPQA, HellaSwag, ARC, TruthfulQA
-- **Cost analysis** — Compare pricing across providers with input/output token rates
-- **5 visual themes** — Each with its own typography, color system, layout, and interaction patterns
-- **Responsive SVG charts** — D3.js-powered visualizations that adapt to any screen size
-- **In-app guided tour** — Interactive onboarding powered by driver.js
-- **Built-in documentation** — Help page explaining chart types, benchmarks, and data sources
-- **Zero backend** — Pure client-side React app with JSON data source
-
----
-
-## 🏗️ Architecture
-
-Model Arena is a **single-page React application** with a variant-based architecture:
-
-```
-┌─────────────────────────────────────────────┐
-│                 BrowserRouter                │
-│  ┌───────────┐  ┌───────────────────────┐   │
-│  │  Variant   │  │   /1/* → V1App       │   │
-│  │  Picker    │  │   /2/* → V2App       │   │
-│  │   (/)      │  │   /3/* → V3App       │   │
-│  │            │  │   /4/* → V4App       │   │
-│  │            │  │   /5/* → V5App       │   │
-│  └───────────┘  └──────────┬────────────┘   │
-│                             │                │
-│              ┌──────────────┼──────────┐     │
-│              │   Shared Components     │     │
-│              │  BarChart · RadarChart  │     │
-│              │  ScatterPlot · Timeline │     │
-│              │  ComparisonTable        │     │
-│              └──────────────┬──────────┘     │
-│                             │                │
-│              ┌──────────────┴──────────┐     │
-│              │   data/models.json      │     │
-│              │   (20+ LLM benchmarks)  │     │
-│              └─────────────────────────┘     │
-└─────────────────────────────────────────────┘
-```
-
-- **Data layer:** Static JSON file (`data/models.json`) with benchmark scores, pricing, and metadata
-- **Shared components:** D3.js-based SVG chart components consumed by all variants
-- **Per-variant overrides:** Each variant has its own `App.tsx`, `theme.ts`, `styles.css`, and page-level components
-- **Hooks:** `useModels` provides memoized model data and computed stats across the app
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-- **Node.js** ≥ 18
-- **npm** ≥ 9
-
-### Setup
+## Quick Start
 
 ```bash
-# Clone the repository
-git clone https://github.com/yourusername/model-arena.git
+git clone https://github.com/solomonneas/model-arena.git
 cd model-arena
-
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
+python3 -m http.server 5174
 ```
 
-Open [http://localhost:5173](http://localhost:5173) to view the variant picker, then select a theme to explore.
+Then open `http://localhost:5174` in your browser.
 
-### Build
+## Features
 
-```bash
-npm run build     # TypeScript check + production build
-npm run preview   # Preview the production build
-```
+- **43 Model Comparison Table**: Side-by-side specifications, capabilities, and pricing for major LLM providers
+- **Side-by-Side Testing Interface**: Query multiple models simultaneously and compare responses
+- **Cost Calculator**: Real-time pricing analysis based on token usage
+- **Benchmark Visualization**: Latency, throughput, and accuracy metrics across model families
+- **Provider Grouping**: Filter by OpenAI, Anthropic, Google, Meta, Mistral, and others
+- **5 Theme Variants**: Editorial, botanical, dark minimal, and more
+- **Zero Build Step**: Single HTML file with vanilla JavaScript
 
----
+## Tech Stack
 
-## 🛠️ Tech Stack
+- Vanilla JavaScript (ES6+)
+- CSS3 with Grid and Flexbox
+- Chart.js for benchmark visualization
+- No external dependencies
 
-| Category | Technology | Purpose |
-|----------|-----------|---------|
-| **Framework** | React 18 | Component-based UI |
-| **Language** | TypeScript 5.3 | Type-safe development |
-| **Build Tool** | Vite 5 | Fast HMR and optimized builds |
-| **Styling** | Tailwind CSS 3.4 | Utility-first CSS |
-| **Charts** | D3.js 7 | SVG data visualizations |
-| **Routing** | React Router 6 | Client-side routing with variant nesting |
-| **Fonts** | Google Fonts | Per-variant typography (Orbitron, Playfair Display, etc.) |
+## Documentation
 
----
+| Document | Purpose |
+|----------|---------|
+| [ARCHITECTURE.md](./docs/ARCHITECTURE.md) | System design, model data structure, comparison engine |
+| [CONFIGURATION.md](./docs/CONFIGURATION.md) | Model customization, benchmark data, theme variants |
 
-## 📁 Project Structure
+## Model Coverage
 
-```
-model-arena/
-├── data/
-│   └── models.json              # LLM benchmark data (20+ models)
-├── src/
-│   ├── components/              # Shared visualization components
-│   │   ├── BarChart.tsx          #   Grouped/stacked bar charts
-│   │   ├── RadarChart.tsx        #   Multi-axis radar/spider charts
-│   │   ├── ScatterPlot.tsx       #   X/Y scatter with tooltips
-│   │   ├── ComparisonTable.tsx   #   Sortable data table
-│   │   ├── Timeline.tsx          #   Release timeline visualization
-│   │   ├── ModelCard.tsx         #   Model summary card
-│   │   ├── GuidedTour.tsx        #   Interactive onboarding tour
-│   │   └── ErrorBoundary.tsx     #   React error boundary
-│   ├── pages/                   # Top-level pages
-│   │   ├── VariantPicker.tsx     #   Landing page (variant selector)
-│   │   └── DocsPage.tsx          #   In-app documentation
-│   ├── hooks/
-│   │   ├── useModels.ts          #   Shared model data hook
-│   │   └── useResizeObserver.ts  #   Responsive chart sizing
-│   ├── types/
-│   │   ├── model.ts              #   Model, Benchmark, Pricing types
-│   │   └── theme.ts              #   VariantTheme interface
-│   ├── utils/
-│   │   ├── formatters.ts         #   Number, date, price formatting
-│   │   └── timeline.ts           #   Timeline layout utilities
-│   ├── variants/
-│   │   ├── v1/                   #   Brutalist theme
-│   │   ├── v2/                   #   Synthwave Terminal theme
-│   │   ├── v3/                   #   Luxury Editorial theme
-│   │   ├── v4/                   #   NOC Mission Control theme
-│   │   └── v5/                   #   Organic Nature theme
-│   ├── App.tsx                  # Root router
-│   └── main.tsx                 # Entry point
-├── index.html
-├── tailwind.config.js
-├── vite.config.ts
-└── package.json
-```
+### OpenAI
+- GPT-4 series (Turbo, Vision, 32K)
+- GPT-3.5 Turbo
+- GPT-3 variants
 
----
+### Anthropic
+- Claude 3 family (Opus, Sonnet, Haiku)
+- Claude 2.1
 
-## 🎨 Design Variants
+### Google
+- Gemini Pro
+- PaLM 2
 
-Each variant is a fully independent visual experience sharing the same data and chart components:
+### Meta
+- Llama 2
+- Llama 2 Chat
 
-| Variant | Theme | Typography | Aesthetic |
-|---------|-------|-----------|-----------|
-| **`/1`** | Brutalist / Raw Concrete | Space Mono, Archivo Black | Black/white/orange, zero border-radius, monochrome charts, dense newspaper columns |
-| **`/2`** | Retro-Futuristic / Synthwave | Orbitron, IBM Plex Mono | CRT scanline overlay, neon cyan/magenta/green glows, live system clock, terminal windows |
-| **`/3`** | Luxury Editorial / High Fashion | Playfair Display, Cormorant Garamond, DM Sans | Cream/gold palette, magazine spread layout, elegant 800ms+ transitions, hairline-rule tables |
-| **`/4`** | NOC / Dark Operator / Mission Control | JetBrains Mono, Barlow Condensed | Navy void, green/amber/red status coding, maximum information density, live status bar |
-| **`/5`** | Organic / Nature-Inspired | Fraunces, Nunito Sans, Caveat | Warm parchment, earth tones, paper grain texture, flowing wave dividers, organic feel |
+### Mistral
+- Mistral 7B
+- Mixtral 8x7B
 
----
+### And more...
 
-## 📊 Chart Types
+## Key Metrics
 
-### Bar Chart
-Grouped bar chart comparing models across selected benchmarks. Supports sorting by score, filtering by provider, and benchmark selection.
+- **Context Window**: Maximum token capacity
+- **Pricing**: Input and output token costs
+- **Latency**: Average response time
+- **Throughput**: Tokens per second
+- **Training Date**: Knowledge cutoff date
+- **Multimodal**: Vision/audio capability support
 
-### Radar Chart
-Multi-axis spider/radar chart overlaying multiple models on the same axes. Each axis represents a benchmark dimension (MMLU, HumanEval, MATH, etc.), making it easy to spot strengths and weaknesses at a glance.
+## Themes
 
-### Scatter Plot
-Two-dimensional scatter plot for exploring relationships between benchmarks, pricing, and model characteristics. Useful for finding the best value models (performance vs. cost).
+- **Editorial**: News-style typography
+- **Botanical**: Natural green tones
+- **Dark Minimal**: Reduced visual noise
+- **Cyberpunk**: Bold accent colors
+- **Classic**: Traditional interface style
 
-### Comparison Table
-Interactive sortable table with all models and their benchmark scores. Supports column sorting, search filtering, and side-by-side model comparison.
+## License
 
-### Timeline
-Chronological visualization of model releases over time, showing the progression of benchmark scores across generations. Tracks the rapid pace of LLM development from 2024–2026.
-
----
-
-## 📄 License
-
-[MIT](LICENSE) — build whatever you want with it.
+MIT. See [LICENSE](./LICENSE) for details.
