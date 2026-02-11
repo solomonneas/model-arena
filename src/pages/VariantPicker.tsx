@@ -53,7 +53,7 @@ function VariantPicker() {
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
           <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            Model Arena
+            Solomon's Model Arena
           </h1>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
             Interactive LLM benchmark visualizations. Choose a design variant to explore
