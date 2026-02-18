@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { Model } from '@/types/model'
-import { formatPrice, calculateAverageBenchmark } from '@/utils/formatters'
+import { calculateAverageBenchmark } from '@/utils/formatters'
 import modelsData from '../../../../data/models.json'
 
 const models: Model[] = modelsData.models
