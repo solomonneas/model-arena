@@ -70,3 +70,7 @@ node_modules/
 # Build output
 dist/
 build/
+
+# Claude Code session files (never commit)
+.claude/
+.learnings/
